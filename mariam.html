@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>THE INVISIBLE WAR | المناعة النباتية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cairo:wght@300;400;600;700;900&family=Inter:wght@600;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#02070a;
+  --lime:#39ff14;
+  --cyan:#00e5ff;
+  --emerald:#00b359;
+  --gold:#ffc21a;
+  --amber:#ffb300;
+  --crimson:#ff003c;
+  --text:#e6f7f9;
+  --muted:#8ab4bb;
+  --glass:rgba(6,20,24,.55);
+  --line:rgba(0,229,255,.22);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Cairo',sans-serif;
+  overflow:hidden;
+  cursor:crosshair;
+  -webkit-tap-highlight-color:transparent;
+}
+button{cursor:pointer;font-family:inherit}
+
+/* ============ BACKGROUND LAYERS ============ */
+#webgl{position:fixed;inset:0;z-index:1;pointer-events:none}
+.bg-glow{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-color:#0f8a62;
+  opacity:.42;mix-blend-mode:screen;
+  transition:background-color 1.4s ease;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 45%,#000 0%,rgba(0,0,0,.45) 42%,transparent 68%);
+  mask-image:radial-gradient(ellipse at 50% 45%,#000 0%,rgba(0,0,0,.45) 42%,transparent 68%);
+}
+.overlay{
+  position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:
+    radial-gradient(ellipse at center, transparent 38%, rgba(0,0,0,.78) 100%),
+    repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,255,136,.022) 3px);
+}
+
+/* ============ HUD ============ */
+.hud{
+  position:fixed;top:0;left:0;right:0;z-index:60;
+  display:flex;justify-content:space-between;align-items:center;gap:1rem;
+  padding:calc(.75rem + env(safe-area-inset-top,0px)) 1.6rem .75rem;
+  font-family:'Share Tech Mono',monospace;font-size:.72rem;letter-spacing:2px;
+  text-transform:uppercase;color:rgba(0,229,255,.85);
+  border-bottom:1px solid rgba(0,229,255,.12);
+  background:linear-gradient(180deg,rgba(2,7,10,.9),rgba(2,7,10,0));
+  pointer-events:none;
+}
+.hud-live{display:flex;align-items:center;gap:.55rem}
+.hud-dot{width:7px;height:7px;border-radius:50%;background:var(--crimson);
+  box-shadow:0 0 10px var(--crimson);animation:blink 1.5s infinite}
+@keyframes blink{50%{opacity:.35;transform:scale(1.5)}}
+#hudCh{color:rgba(255,194,26,.9)}
+
+/* top progress */
+.progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:70;background:rgba(255,255,255,.05)}
+.progress i{display:block;height:100%;width:0;
+  background:linear-gradient(90deg,var(--lime),var(--cyan),var(--gold));
+  box-shadow:0 0 12px rgba(0,229,255,.65);
+  transition:width .8s cubic-bezier(.19,1,.22,1)}
+
+/* ============ CHAPTERS ============ */
+#stage{position:fixed;inset:0;z-index:10}
+.chapter{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;visibility:hidden;
+  transform:translateZ(-160px) scale(.92);
+  filter:blur(10px);
+  transition:opacity .9s ease, transform 1.15s cubic-bezier(.19,1,.22,1),
+             filter 1s ease, visibility 1.15s;
+  pointer-events:none;
+}
+.chapter.active{opacity:1;visibility:visible;transform:none;filter:none;pointer-events:auto}
+
+.in{
+  width:100%;max-width:1300px;height:100%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:.55rem;padding:5rem 1.2rem 6.5rem;
+  overflow-y:auto;overflow-x:hidden;
+  scrollbar-width:none;
+}
+.in::-webkit-scrollbar{display:none}
+
+@keyframes up{from{opacity:0;transform:translateY(26px)}}
+.chapter.active .in>*{animation:up .85s cubic-bezier(.19,1,.22,1) both}
+.chapter.active .in>*:nth-child(1){animation-delay:.08s}
+.chapter.active .in>*:nth-child(2){animation-delay:.14s}
+.chapter.active .in>*:nth-child(3){animation-delay:.20s}
+.chapter.active .in>*:nth-child(4){animation-delay:.26s}
+.chapter.active .in>*:nth-child(5){animation-delay:.32s}
+.chapter.active .in>*:nth-child(6){animation-delay:.38s}
+
+/* ============ TYPOGRAPHY ============ */
+.tag{
+  font-family:'Share Tech Mono',monospace;font-size:.7rem;letter-spacing:3px;
+  color:var(--cyan);opacity:.85;text-transform:uppercase;text-align:center;
+}
+h1{
+  font-family:'Bebas Neue',sans-serif;font-weight:400;line-height:.95;
+  letter-spacing:5px;text-align:center;
+  font-size:clamp(2rem,5.4vw,4.2rem);
+  color:#dfffe6;
+  text-shadow:0 0 40px rgba(57,255,20,.22);
+}
+@supports (-webkit-text-stroke:1px #000){
+  h1{color:transparent;-webkit-text-stroke:1.4px var(--lime);
+     text-shadow:0 0 38px rgba(57,255,20,.28)}
+}
+h2.ar{
+  font-weight:900;font-size:clamp(.95rem,1.9vw,1.35rem);
+  color:var(--gold);text-align:center;
+  text-shadow:0 0 22px rgba(255,194,26,.28);
+}
+.en{font-family:'Inter',sans-serif;font-weight:800;font-size:.92em;
+  direction:ltr;display:inline-block;letter-spacing:.3px;color:var(--cyan)}
+em,.sp{color:var(--amber);font-style:italic;font-weight:600}
+strong{color:#fff;font-weight:700}
+
+/* ============ LAYOUT ============ */
+.mid{
+  width:100%;display:grid;
+  grid-template-columns:1fr minmax(200px,25vw) 1fr;
+  align-items:center;gap:1.4rem;margin-top:.4rem;
+}
+.hero{width:100%;max-width:430px;margin:0 auto;
+  filter:drop-shadow(0 24px 50px rgba(0,0,0,.55))}
+.hero svg{width:100%;height:auto;display:block;overflow:visible}
+.hero.solo{max-width:min(40vw,30vh)}
+.chapter.active .hero{animation:pop 1.05s .22s both}
+@keyframes pop{from{opacity:0;transform:scale(.82)}}
+
+/* ============ HOLOGRAPHIC PANELS ============ */
+.holo-panel{
+  position:relative;
+  background:var(--glass);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--line);border-radius:10px;
+  padding:1.15rem 1.25rem;
+  box-shadow:0 18px 44px rgba(0,0,0,.55), inset 0 0 24px rgba(0,229,255,.045);
+  transition:transform .4s ease,border-color .4s,box-shadow .4s;
+}
+.holo-panel:hover{
+  transform:translateY(-4px);
+  border-color:rgba(57,255,20,.55);
+  box-shadow:0 26px 60px rgba(0,0,0,.72), inset 0 0 30px rgba(57,255,20,.09);
+}
+.holo-panel::before,.holo-panel::after{
+  content:'';position:absolute;width:16px;height:16px;
+  border:2px solid var(--cyan);opacity:.6;pointer-events:none;transition:all .3s;
+}
+.holo-panel::before{top:-1px;left:-1px;border-right:0;border-bottom:0;border-top-left-radius:8px}
+.holo-panel::after{bottom:-1px;right:-1px;border-left:0;border-top:0;border-bottom-right-radius:8px}
+.holo-panel:hover::before,.holo-panel:hover::after{
+  border-color:var(--lime);width:24px;height:24px;opacity:1}
+
+.blk+.blk{margin-top:.85rem;padding-top:.85rem;border-top:1px dashed rgba(0,229,255,.16)}
+.blk h4{font-weight:700;font-size:.9rem;color:var(--gold);margin-bottom:.35rem;line-height:1.5}
+.blk p{font-size:.95rem;line-height:1.75;color:#cfe9ec;font-weight:300}
+.holo-panel.intro{max-width:920px;text-align:center}
+.holo-panel.intro p{font-size:1rem;line-height:1.9;color:#d7eef1;font-weight:300}
+.hint{font-family:'Share Tech Mono',monospace;font-size:.78rem;letter-spacing:1.5px;
+  color:var(--gold);margin-top:.9rem}
+
+/* ============ STATS ============ */
+.stats{display:flex;gap:2.6rem;justify-content:center;flex-wrap:wrap;margin-top:.5rem}
+.stat{text-align:center}
+.stat b{
+  display:block;font-family:'Bebas Neue',sans-serif;line-height:1;
+  font-size:clamp(1.7rem,3.6vw,2.7rem);color:var(--gold);
+  text-shadow:0 0 28px rgba(255,194,26,.5);
+}
+.stat b.txt{font-family:'Cairo',sans-serif;font-weight:900;
+  font-size:clamp(1.05rem,2.1vw,1.45rem);padding-bottom:.35rem;letter-spacing:0}
+.stat span{font-size:.75rem;color:var(--muted);display:block;margin-top:.15rem}
+
+/* ============ TABS ============ */
+.tabs{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin-top:.35rem}
+.tab{
+  font-family:'Cairo',sans-serif;font-weight:700;font-size:.8rem;
+  color:#dff3f6;background:rgba(255,255,255,.06);
+  border:1px solid rgba(0,229,255,.28);
+  padding:.5rem 1rem;border-radius:30px;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  transition:all .3s;
+}
+.tab:hover{transform:translateY(-2px);border-color:var(--lime);color:#fff}
+.tab.on{background:var(--gold);color:#241800;border-color:var(--gold);
+  box-shadow:0 0 22px rgba(255,194,26,.55)}
+
+/* ============ FINAL QUOTE ============ */
+.quote{font-weight:900;font-size:clamp(1rem,2.05vw,1.4rem);line-height:1.85;
+  text-align:center;color:#fff;text-shadow:0 3px 18px rgba(0,0,0,.65)}
+.quote.en{font-family:'Inter',sans-serif;font-weight:600;direction:ltr;
+  color:var(--cyan);font-size:clamp(.8rem,1.45vw,1rem);line-height:1.7;margin-top:.9rem}
+.pillars{display:flex;gap:2.4rem;justify-content:center;margin-top:1.4rem;flex-wrap:wrap}
+.pillar{text-align:center}
+.pillar .ic{font-size:1.6rem;line-height:1}
+.pillar span{display:block;font-family:'Share Tech Mono',monospace;font-size:.68rem;
+  letter-spacing:2px;color:var(--muted);margin-top:.3rem}
+
+/* ============ NAV ============ */
+nav{
+  position:fixed;left:50%;bottom:calc(1rem + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%);z-index:60;direction:ltr;
+  display:flex;align-items:center;gap:.85rem;
+  padding:.45rem .8rem;border-radius:50px;
+  background:rgba(4,14,18,.68);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid rgba(0,229,255,.25);
+  box-shadow:0 14px 44px rgba(0,0,0,.65);
+}
+.nb{
+  width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  border:1px solid rgba(57,255,20,.42);background:rgba(57,255,20,.08);
+  color:var(--lime);font-size:.95rem;line-height:1;transition:all .25s;
+}
+.nb:hover:not(:disabled){background:var(--lime);color:#04120a;
+  box-shadow:0 0 22px rgba(57,255,20,.6);transform:scale(1.06)}
+.nb:disabled{opacity:.22;cursor:not-allowed}
+.dots{display:flex;gap:.4rem;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%;border:0;padding:0;
+  background:rgba(255,255,255,.24);transition:all .35s}
+.dot:hover{background:rgba(255,255,255,.5)}
+.dot.on{width:26px;border-radius:5px;background:var(--gold);
+  box-shadow:0 0 14px rgba(255,194,26,.65)}
+.ind{font-family:'Share Tech Mono',monospace;font-size:.74rem;color:var(--cyan);
+  letter-spacing:1px;min-width:62px;text-align:center}
+
+/* ============ SVG ANIMATIONS ============ */
+.spin{transform-origin:260px 180px;animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.atk{animation:atk 3.5s ease-in-out infinite}
+@keyframes atk{50%{transform:translateX(14px)}}
+.sig{animation:fl 3s ease-in-out infinite}
+.sig:nth-child(2n){animation-delay:-1.4s}
+@keyframes fl{50%{transform:translate(8px,-8px)}}
+.orb{transform-origin:260px 180px;animation:spin 26s linear infinite}
+.cr{transform-box:fill-box;transform-origin:center;animation:spin 26s linear infinite reverse}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:980px){
+  .mid{grid-template-columns:1fr;gap:.85rem}
+  .hero{max-width:min(58vw,26vh);order:-1}
+  .hero.solo{max-width:min(66vw,26vh)}
+  .in{justify-content:flex-start;padding:4.6rem 1rem 6rem}
+  h1{font-size:clamp(1.75rem,7.2vw,2.6rem);letter-spacing:3px}
+  .holo-panel{padding:1rem}
+  .blk p{font-size:.88rem;line-height:1.65}
+  .holo-panel.intro p{font-size:.9rem}
+  .stats{gap:1.7rem}
+  .hud span.hud-mid{display:none}
+  .tab{font-size:.72rem;padding:.42rem .8rem}
+  .pillars{gap:1.6rem}
+}
+@media (max-width:520px){
+  .hud{font-size:.62rem;letter-spacing:1px;padding-inline:.9rem}
+  .tag{font-size:.6rem;letter-spacing:2px}
+  .nav{gap:.55rem;padding:.35rem .6rem}
+  .nb{width:34px;height:34px}
+  .ind{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= SVG LIBRARY (from the illustrated deck) ================= -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="bub" cx=".35" cy=".3">
+  <stop offset="0" stop-color="#fff" stop-opacity=".7"/>
+  <stop offset=".6" stop-color="#bff3ff" stop-opacity=".2"/>
+  <stop offset="1" stop-color="#9be9ff" stop-opacity=".4"/>
+</radialGradient>
+<radialGradient id="gl" cx=".35" cy=".3">
+  <stop offset="0" stop-color="#6df0b0"/>
+  <stop offset=".55" stop-color="#0f8a62"/>
+  <stop offset="1" stop-color="#06304a"/>
+</radialGradient>
+
+<symbol id="globe" viewBox="0 0 400 400">
+  <circle cx="200" cy="200" r="196" fill="#7fffd4" opacity=".25"/>
+  <circle cx="200" cy="200" r="188" fill="url(#gl)" stroke="#9dffe0" stroke-width="3"/>
+  <g id="gd"></g>
+</symbol>
+
+<symbol id="vir" viewBox="-40 -40 80 80">
+  <circle r="30" fill="none" stroke="#4d8a24" stroke-width="9" stroke-dasharray="3 9.4"/>
+  <circle r="22" fill="#7fb03a"/>
+  <circle cx="-6" cy="-7" r="9" fill="#b5dd6a" opacity=".7"/>
+</symbol>
+
+<symbol id="bac" viewBox="-62 -30 124 60">
+  <g stroke="#ff9a90" stroke-width="1.6" fill="none">
+    <path d="M-42-10q-14-8-19-2M-42 0q-17 0-20 6M-42 10q-13 8-17 2M42-10q14-8 19-2M42 0q17 0 20 6M42 10q13 8 17 2"/>
+  </g>
+  <rect x="-42" y="-16" width="84" height="32" rx="16" fill="#c9342e"/>
+  <rect x="-34" y="-11" width="58" height="8" rx="4" fill="#fff" opacity=".28"/>
+</symbol>
+
+<symbol id="fun" viewBox="-60 -32 120 64">
+  <rect x="-60" y="-8" width="100" height="16" rx="8" fill="#a984dc"/>
+  <ellipse cx="40" cy="0" rx="4" ry="8" fill="#5b3a8c"/>
+  <circle cx="-18" cy="-19" r="11" fill="#7a4fb8"/>
+  <circle cx="-2" cy="-25" r="8" fill="#9a6fd0"/>
+  <circle cx="-34" cy="-16" r="6" fill="#8a60c4"/>
+</symbol>
+
+<symbol id="cell" viewBox="0 0 360 360">
+  <circle cx="180" cy="180" r="170" fill="url(#bub)" stroke="#fff" stroke-opacity=".8" stroke-width="3"/>
+  <polygon points="108,70 252,70 312,136 312,224 252,290 108,290 48,224 48,136"
+           fill="#cdee7a" stroke="#79c23a" stroke-width="16" stroke-linejoin="round"/>
+  <circle cx="135" cy="138" r="36" fill="#a35fd6"/>
+  <circle cx="135" cy="138" r="13" fill="#6a2fa8"/>
+  <ellipse cx="210" cy="200" rx="58" ry="40" fill="#8fe8ee" stroke="#5fc9d4" stroke-width="3"/>
+  <ellipse cx="195" cy="188" rx="26" ry="12" fill="#fff" opacity=".4"/>
+  <g fill="#6fc43a" stroke="#3d8c1f" stroke-width="2.5">
+    <ellipse cx="208" cy="104" rx="26" ry="12"/>
+    <ellipse cx="83" cy="198" rx="12" ry="26"/>
+    <ellipse cx="278" cy="183" rx="12" ry="26"/>
+    <ellipse cx="148" cy="261" rx="26" ry="12"/>
+  </g>
+  <g fill="#f5a04a" stroke="#d6761c" stroke-width="2.5">
+    <ellipse cx="258" cy="134" rx="20" ry="10" transform="rotate(35 258 134)"/>
+    <ellipse cx="116" cy="240" rx="20" ry="10" transform="rotate(-30 116 240)"/>
+    <ellipse cx="85" cy="126" rx="16" ry="8" transform="rotate(-50 85 126)"/>
+  </g>
+  <path d="M180 136q14-12 28 0t28 0t28 0M170 268q14-12 28 0t28 0t28 0"
+        fill="none" stroke="#5b6fd6" stroke-width="5" stroke-linecap="round"/>
+</symbol>
+</defs></svg>
+
+<!-- ================= BACKGROUND ================= -->
+<div class="bg-glow" id="bgGlow"></div>
+<div id="webgl"></div>
+<div class="overlay"></div>
+
+<!-- ================= HUD ================= -->
+<header class="hud">
+  <div class="hud-live"><span class="hud-dot"></span> LIVE BIOLOGICAL SCAN</div>
+  <span class="hud-mid" id="hudCh">CHAPTER 01 // THE INVISIBLE WAR</span>
+  <span>SECURE_LINK // ENCRYPTED</span>
+</header>
+<div class="progress"><i id="bar"></i></div>
+
+<!-- ================= STAGE ================= -->
+<main id="stage"></main>
+
+<!-- ================= NAV ================= -->
+<nav>
+  <button class="nb" id="prev" aria-label="السابق">❮</button>
+  <div class="dots" id="dots"></div>
+  <div class="ind" id="ind">01 / 08</div>
+  <button class="nb" id="next" aria-label="التالي">❯</button>
+</nav>
+
+<!-- ================= THREE.JS ================= -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  if(!window.THREE) return;
+  var container=document.getElementById('webgl');
+
+  var scene=new THREE.Scene();
+  var camera=new THREE.PerspectiveCamera(70, window.innerWidth/window.innerHeight, .1, 1000);
+  camera.position.z=30;
+
+  var renderer=new THREE.WebGLRenderer({alpha:true, antialias:true});
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  container.appendChild(renderer.domElement);
+
+  /* --- Microscopic particle field --- */
+  var COUNT=2200;
+  var geo=new THREE.BufferGeometry();
+  var pos=new Float32Array(COUNT*3);
+  var col=new Float32Array(COUNT*3);
+  var c1=new THREE.Color('#00ff88'), c2=new THREE.Color('#00e5ff'), c3=new THREE.Color('#ff003c');
+
+  for(var i=0;i<COUNT*3;i+=3){
+    var r=20+Math.random()*40,
+        th=Math.random()*Math.PI*2,
+        ph=Math.acos(Math.random()*2-1);
+    pos[i]  = r*Math.sin(ph)*Math.cos(th);
+    pos[i+1]= r*Math.sin(ph)*Math.sin(th);
+    pos[i+2]= r*Math.cos(ph);
+    var p=Math.random(), c=c1;
+    if(p>0.7) c=c2;
+    if(p>0.92) c=c3;
+    col[i]=c.r; col[i+1]=c.g; col[i+2]=c.b;
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col,3));
+
+  var pMat=new THREE.PointsMaterial({
+    size:.15, vertexColors:true, transparent:true, opacity:.65,
+    blending:THREE.AdditiveBlending, depthWrite:false
+  });
+  var particles=new THREE.Points(geo,pMat);
+  scene.add(particles);
+
+  /* --- Holographic core + orbital rings --- */
+  var coreMat=new THREE.MeshBasicMaterial({
+    color:'#00e5ff', wireframe:true, transparent:true, opacity:.13
+  });
+  var core=new THREE.Mesh(new THREE.IcosahedronGeometry(8,2), coreMat);
+  scene.add(core);
+
+  var ringMat=new THREE.MeshBasicMaterial({
+    color:'#39ff14', wireframe:true, transparent:true, opacity:.07
+  });
+  var ringA=new THREE.Mesh(new THREE.TorusGeometry(14,.06,6,110), ringMat);
+  var ringB=new THREE.Mesh(new THREE.TorusGeometry(17,.04,6,110), ringMat);
+  ringA.rotation.x=Math.PI/2.6;
+  ringB.rotation.y=Math.PI/2.4;
+  scene.add(ringA, ringB);
+
+  /* --- Subtle mouse parallax --- */
+  var mx=0,my=0,tx=0,ty=0;
+  window.addEventListener('mousemove',function(e){
+    tx=(e.clientX/window.innerWidth-.5)*2;
+    ty=(e.clientY/window.innerHeight-.5)*2;
+  },{passive:true});
+
+  var t=0;
+  function loop(){
+    requestAnimationFrame(loop);
+    t+=0.005;
+
+    mx+=(tx-mx)*0.04;
+    my+=(ty-my)*0.04;
+    camera.position.x=mx*3.2;
+    camera.position.y=-my*2.4;
+    camera.lookAt(0,0,0);
+
+    particles.rotation.y=t*0.18;
+    particles.rotation.x=t*0.09;
+
+    core.rotation.y-=0.004;
+    core.rotation.x+=0.0026;
+    var s=1+Math.sin(t*2)*0.05;
+    core.scale.set(s,s,s);
+
+    ringA.rotation.z+=0.0018;
+    ringB.rotation.z-=0.0013;
+
+    renderer.render(scene,camera);
+  }
+  loop();
+
+  window.addEventListener('resize',function(){
+    camera.aspect=window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth,window.innerHeight);
+  });
+
+  /* expose for the presentation controller */
+  window.__coreMat=coreMat;
+  window.__pMat=pMat;
+})();
+</script>
+
+<!-- ================= PRESENTATION CONTROLLER ================= -->
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- 1. build the golden pathogen cloud inside the globe ---------- */
+  var gd='';
+  for(var k=0;k<280;k++){
+    var a=Math.random()*6.283, r=Math.sqrt(Math.random())*176;
+    gd+='<circle cx="'+(200+r*Math.cos(a)).toFixed(1)+'" cy="'+(200+r*Math.sin(a)).toFixed(1)+
+        '" r="'+(.8+Math.random()*2.2).toFixed(1)+'" fill="#ffd23f" opacity="'+
+        (.35+Math.random()*.65).toFixed(2)+'"/>';
+  }
+  var gdEl=document.getElementById('gd');
+  if(gdEl) gdEl.innerHTML=gd;
+
+  /* ---------- 2. hero illustration builders ---------- */
+  var C=function(x,y,w){return '<use href="#cell" x="'+x+'" y="'+y+'" width="'+w+'" height="'+w+'"/>';};
+  var V=function(b){return '<svg viewBox="0 0 520 360">'+b+'</svg>';};
+
+  var signals='<g fill="#ffd23f" stroke="#fff3a0" stroke-width="2">'+
+    '<circle class="sig" cx="462" cy="80" r="7"/>'+
+    '<circle class="sig" cx="490" cy="150" r="11"/>'+
+    '<circle class="sig" cx="470" cy="225" r="8"/>'+
+    '<circle class="sig" cx="500" cy="290" r="12"/></g>';
+
+  var H={
+    globe:'<svg viewBox="0 0 400 400"><use href="#globe" width="400" height="400"/></svg>',
+
+    c2: V(
+      C(80,0,360)+
+      '<use href="#fun" x="0" y="20" width="150" height="80" class="atk"/>'+
+      '<use href="#vir" x="20" y="120" width="85" height="85" class="atk" style="animation-delay:-1s"/>'+
+      '<use href="#bac" x="0" y="225" width="150" height="75" class="atk" style="animation-delay:-2s"/>'+
+      signals
+    ),
+
+    c3: V(
+      C(80,0,360)+
+      '<g fill="none" stroke-width="5">'+
+        '<circle class="spin" cx="260" cy="180" r="178" stroke="#6ff0ff" stroke-dasharray="10 8"/>'+
+        '<circle class="spin" cx="260" cy="180" r="92" stroke="#ff8a98" stroke-dasharray="4 8" style="animation-direction:reverse"/>'+
+      '</g>'+
+      '<text x="6" y="40" font-family="Inter" font-weight="800" font-size="28" fill="#6ff0ff">PTI</text>'+
+      '<text x="440" y="40" font-family="Inter" font-weight="800" font-size="28" fill="#ff8a98">ETI</text>'
+    ),
+
+    c4: V(
+      C(150,70,220)+
+      '<circle cx="260" cy="180" r="140" fill="none" stroke="#fff" stroke-opacity=".45" stroke-dasharray="3 8" stroke-width="2"/>'+
+      '<g class="orb">'+
+        '<g><circle cx="400" cy="180" r="28" fill="#2fcf6a"/>'+
+          '<g class="cr"><text x="400" y="187" text-anchor="middle" font-family="Inter" font-weight="800" font-size="20" fill="#fff">SA</text></g></g>'+
+        '<g><circle cx="190" cy="301" r="28" fill="#f0a000"/>'+
+          '<g class="cr"><text x="190" y="308" text-anchor="middle" font-family="Inter" font-weight="800" font-size="20" fill="#fff">JA</text></g></g>'+
+        '<g><circle cx="190" cy="59" r="28" fill="#0aa5c8"/>'+
+          '<g class="cr"><text x="190" y="66" text-anchor="middle" font-family="Inter" font-weight="800" font-size="20" fill="#fff">ET</text></g></g>'+
+      '</g>'
+    ),
+
+    c5: V(
+      '<path d="M120 300Q110 120 260 40Q410 120 400 300Q260 340 120 300Z" fill="#4cc24a" opacity=".92"/>'+
+      '<g stroke="#1f7a2a" stroke-width="4" fill="none">'+
+        '<path d="M260 60V320M260 130L190 170M260 190L180 235M260 130L330 170M260 190L340 235"/></g>'+
+      '<circle cx="200" cy="215" r="30" fill="#8a4b1a"/>'+
+      '<circle cx="200" cy="215" r="40" fill="none" stroke="#ff4d6a" stroke-width="4" stroke-dasharray="6 6" class="spin" style="transform-origin:200px 215px"/>'+
+      '<g fill="#ffd23f" stroke="#fff3a0" stroke-width="2">'+
+        '<circle class="sig" cx="260" cy="110" r="7"/>'+
+        '<circle class="sig" cx="300" cy="150" r="9"/>'+
+        '<circle class="sig" cx="330" cy="200" r="7"/>'+
+        '<circle class="sig" cx="290" cy="260" r="9"/></g>'+
+      '<g fill="#7be07a" stroke="#ffd23f" stroke-width="3">'+
+        '<ellipse cx="50" cy="70" rx="38" ry="20" transform="rotate(-30 50 70)"/>'+
+        '<ellipse cx="480" cy="90" rx="38" ry="20" transform="rotate(30 480 90)"/>'+
+        '<ellipse cx="480" cy="290" rx="38" ry="20" transform="rotate(-25 480 290)"/></g>'
+    ),
+
+    c6: V(
+      '<g style="filter:hue-rotate(-25deg)">'+C(80,0,360)+'</g>'+
+      '<g font-family="Inter" font-weight="800" font-size="15" fill="#fff" text-anchor="middle">'+
+        '<circle cx="46" cy="60" r="34" fill="#0a8a52" stroke="#ffc21a" stroke-width="3"/><text x="46" y="66">PR</text>'+
+        '<circle cx="474" cy="60" r="34" fill="#c9342e" stroke="#ffc21a" stroke-width="3"/><text x="474" y="66">RIP</text>'+
+        '<circle cx="46" cy="300" r="34" fill="#0aa5c8" stroke="#ffc21a" stroke-width="3"/><text x="46" y="306">DEF</text>'+
+        '<circle cx="474" cy="300" r="34" fill="#f0a000" stroke="#ffc21a" stroke-width="3"/><text x="474" y="306">PGIP</text>'+
+      '</g>'
+    )
+  };
+
+  /* ---------- 3. content ---------- */
+  var D=[
+    {
+      t:'THE INVISIBLE WAR',
+      ar:'المناعة النباتية: حرب غير مرئية',
+      hero:'globe', solo:true,
+      intro:'كيف يدافع نباتٌ ثابتٌ في مكانه (<span class="en">Sessile</span>) عن نفسه بلا جهاز دوري ولا خلايا مناعية متنقلة؟ '+
+            'الإجابة أن <strong>كل خلية نباتية</strong> تستشعر الخطر، وتترجم الإشارة، وتنشّط دفاعاتها بنفسها.',
+      hint:'استخدم الأسهم ← → أو اسحب للتنقل',
+      tint:'#0f8a62', core:'#00e5ff'
+    },
+    {
+      t:'FIRST CONTACT',
+      ar:'01 · الاستشعار الأول',
+      hero:'c2',
+      L:[['الاستشعار الخلوي','مستقبلات بروتينية (<span class="en">PRRs</span>) على الغشاء البلازمي تتعرف على أنماط الممرض (<span class="en">PAMPs / MAMPs</span>) أو إشارات التلف (<span class="en">DAMPs</span>).']],
+      R:[['نقل الإشارة','يتدفق الكالسيوم (<span class="en">Ca²⁺</span>) إلى السيتوبلازم وتتغير جهود الغشاء، فينطلق شلال من الإشارات الداخلية لتنبيه النواة.']],
+      stats:[{v:'PRR',l:'المستشعر'},{v:'Ca²⁺',l:'أول إشارة'}],
+      tint:'#1fb4d6', core:'#00e5ff'
+    },
+    {
+      t:'TWO DEFENSE SYSTEMS',
+      ar:'02 · نظاما الدفاع',
+      hero:'c3',
+      L:[['PTI — المناعة المحفزة بالأنماط','مستقبلات الغشاء (<span class="en">PRRs</span>) تستهدف أنماط الممرض (<span class="en">PAMPs</span>) لدفاع سريع وقاعدي يحد من الاستعمار. لكن الممرضات تفرز مؤثرات (<span class="en">Effectors</span>) لتعطيله.']],
+      R:[['ETI — المناعة المحفزة بالمؤثرات','بروتينات داخلية (<span class="en">NLRs</span>) تستهدف المؤثرات، فتأتي استجابة أقوى وأطول ترتبط بالموت الخلوي الموضعي (<span class="en">HR</span>). والمساران يتعاونان باستمرار.']],
+      stats:[{v:'2',l:'خطّا دفاع متكاملان'}],
+      tint:'#2fd4b0', core:'#39ff14'
+    },
+    {
+      t:'CHEMICAL COMMAND',
+      ar:'03 · القيادة الكيميائية',
+      hero:'c4',
+      L:[
+        ['SA · حمض الساليسيليك','ينشط ضد الممرضات التي تتغذى على الخلايا الحية (<span class="en">Biotrophs</span>).'],
+        ['JA · حمض الجاسمونيك','ينشط ضد الممرضات التي تقتل الأنسجة (<span class="en">Necrotrophs</span>) والحشرات.']
+      ],
+      R:[
+        ['ET · الإيثيلين','يتكامل مع مسار <span class="en">JA</span> في الاستجابة للإجهادات الميكانيكية والحيوية.'],
+        ['إعادة توجيه الأيض','يقلل النبات النمو ويوجه الطاقة لإنتاج مركبات سامة: الفينولات، التربينات، والفيتوالكسينات (<span class="en">Phytoalexins</span>).']
+      ],
+      stats:[{v:'3',l:'هرمونات رئيسية'}],
+      tint:'#c2571a', core:'#ffb300'
+    },
+    {
+      t:'THE LAST LINE',
+      ar:'04 · خط الدفاع الأخير',
+      hero:'c5',
+      L:[['HR · استجابة فرط الحساسية','موت مبرمج للخلايا المصابة موضعياً، لعزل الممرض وحرمانه من الغذاء.']],
+      R:[['SAR · المقاومة الجهازية المكتسبة','إرسال إشارات كيميائية عبر اللحاء لباقي الأوراق السليمة لرفع جاهزيتها الدفاعية.']],
+      tint:'#9a2142', core:'#ff003c'
+    },
+    {
+      t:'BIOLOGICAL ARMORY',
+      ar:'05 · الترسانة الجزيئية',
+      hero:'c6',
+      L:[
+        ['PR-Proteins','<span class="en">PR2</span> (<span class="en">Glucanase</span>) و<span class="en">PR3</span> (<span class="en">Chitinase</span>) يحللان جدار الفطريات مثل <em>Rhizoctonia solani</em>.'],
+        ['RIPs','مثبطات الريبوسومات: توقف تخليق البروتين في الفطريات وتتآزر مع <span class="en">PR2 / PR3</span>.']
+      ],
+      R:[
+        ['Defensins &amp; Thionins','الثيونين يثقب غشاء الفطر، والديفينسين <span class="en">Rs-AFP2</span> يقاوم <em>Alternaria longipes</em>.'],
+        ['PGIPs','تحمي الجدار البكتيني وتقلل حجم إصابات <em>Botrytis cinerea</em>.']
+      ],
+      stats:[{n:25,u:'%',l:'انخفاض في حجم الإصابة'}],
+      tint:'#0a8a52', core:'#00b359'
+    },
+    {
+      t:'THE FOUR INVASIONS',
+      ar:'06 · الغزوات الأربع',
+      tabs:true,
+      tint:'#2f5090', core:'#00e5ff'
+    },
+    {
+      t:'THE FINAL REVEAL',
+      ar:'07 · الكشف النهائي',
+      hero:'globe', solo:true,
+      q:'«لا يقاتل النبات بالعضلات أو الحركة، بل يقاتل بعلم الأحياء والكيمياء وشبكة استثنائية من الدفاعات.»',
+      qen:'The plant does not fight with muscles or movement. It fights with biology, chemistry, and an extraordinary network of defense.',
+      pillars:true,
+      tint:'#0f8a62', core:'#39ff14'
+    }
+  ];
+
+  /* ---------- 4. the four invasions ---------- */
+  var I=[
+    {n:'FUNGI · الفطريات',
+     i:'<use href="#fun" x="-60" y="-32" width="120" height="64"/>',
+     L:[['التهديد: <em>Botrytis cinerea</em>','اختراق ميكانيكي أو إنزيمي (سليوليز وبكتينيز).']],
+     R:[['الدفاع','ترسيب الكالوز (<span class="en">Callose</span>) واللجنين لمنع الاختراق، وإفراز الكيتينيز والجلوكانيز لتدمير جدار الفطر.']],
+     c:'#00b359'},
+    {n:'BACTERIA · البكتيريا',
+     i:'<use href="#bac" x="-62" y="-30" width="124" height="60"/>',
+     L:[['التهديد: <em>Pseudomonas syringae</em>','تدخل عبر الثغور وتتكاثر في المسافات البينية.']],
+     R:[['الدفاع','المناعة الثغرية (إغلاق الثغور) والانفجار التأكسدي (<span class="en">ROS / H₂O₂</span>) لقتل البكتيريا. والبكتيريا ترد بسم <span class="en">Coronatine</span> كمناورة مضادة.']],
+     c:'#00e5ff'},
+    {n:'VIRUSES · الفيروسات',
+     i:'<use href="#vir" x="-40" y="-40" width="80" height="80"/>',
+     L:[['التهديد: <span class="en">CMV / TYLCV</span>','تطفل إجباري وانتقال عبر الروابط البلازمية.']],
+     R:[['الدفاع','إسكات الحمض النووي الريبي (<span class="en">RNA Silencing</span>) بتقطيع <span class="en">dsRNA</span> الفيروسي، وغلق الروابط البلازمية بالكالوز.']],
+     c:'#ffb300'},
+    {n:'INSECTS · الحشرات',
+     i:'<text y="22" text-anchor="middle" font-size="64">🐛</text>',
+     L:[['التهديد: اليرقات وحشرة المن','تهتك ميكانيكي ومص للعصارة.']],
+     R:[['الدفاع','مسار <span class="en">Jasmonic Acid</span> ينتج مثبطات البروتين (<span class="en">Protease Inhibitors</span>)، وإطلاق <span class="en">VOCs</span> لجذب الدبابيس المتطفلة.']],
+     c:'#ff003c'}
+  ];
+
+  /* ---------- 5. render ---------- */
+  function pad2(n){return (n<10?'0':'')+n;}
+  function panelInner(items){
+    return items.map(function(x){
+      return '<div class="blk"><h4>'+x[0]+'</h4><p>'+x[1]+'</p></div>';
+    }).join('');
+  }
+  function panel(items){return '<div class="holo-panel">'+panelInner(items)+'</div>';}
+  function statsHTML(s){
+    return '<div class="stats">'+s.map(function(x){
+      if(x.n!=null){
+        return '<div class="stat"><b data-n="'+x.n+'" data-u="'+(x.u||'')+'">0</b><span>'+x.l+'</span></div>';
+      }
+      return '<div class="stat"><b class="txt">'+x.v+'</b><span>'+x.l+'</span></div>';
+    }).join('')+'</div>';
+  }
+
+  var html='';
+  D.forEach(function(d,i){
+    var inner='';
+    inner+='<div class="tag">CHAPTER '+pad2(i+1)+' // '+d.t+'</div>';
+    inner+='<h1>'+d.t+'</h1>';
+    inner+='<h2 class="ar">'+d.ar+'</h2>';
+
+    if(d.tabs){
+      inner+='<div class="tabs">'+I.map(function(x,k){
+        return '<button class="tab'+(k?'':' on')+'" data-k="'+k+'">'+x.n+'</button>';
+      }).join('')+'</div>';
+      inner+='<div class="mid">'+
+               '<div class="holo-panel" id="tl"></div>'+
+               '<div class="hero" id="th"></div>'+
+               '<div class="holo-panel" id="tr"></div>'+
+             '</div>';
+    } else if(d.L){
+      inner+='<div class="mid">'+panel(d.L)+'<div class="hero">'+H[d.hero]+'</div>'+panel(d.R)+'</div>';
+    } else if(d.solo){
+      inner+='<div class="hero solo">'+H[d.hero]+'</div>';
+      if(d.q){
+        inner+='<div class="holo-panel intro">'+
+                 '<p class="quote">'+d.q+'</p>'+
+                 '<p class="quote en">'+d.qen+'</p>';
+        if(d.pillars){
+          inner+='<div class="pillars">'+
+                   '<div class="pillar"><div class="ic">🛡️</div><span>PHYSICAL</span></div>'+
+                   '<div class="pillar"><div class="ic">🧬</div><span>MOLECULAR</span></div>'+
+                   '<div class="pillar"><div class="ic">⚔️</div><span>CHEMICAL</span></div>'+
+                 '</div>';
+        }
+        inner+='</div>';
+      } else {
+        inner+='<div class="holo-panel intro"><p>'+d.intro+'</p>'+
+               '<p class="hint">'+d.hint+'</p></div>';
+      }
+    }
+
+    if(d.stats) inner+=statsHTML(d.stats);
+
+    html+='<section class="chapter'+(i===0?' active':'')+'" data-ch="'+(i+1)+'">'+
+            '<div class="in">'+inner+'</div></section>';
+  });
+
+  var stage=document.getElementById('stage');
+  stage.innerHTML=html;
+
+  /* ---------- 6. tabs logic ---------- */
+  function setThreat(k){
+    var x=I[k];
+    document.getElementById('tl').innerHTML=panelInner(x.L);
+    document.getElementById('tr').innerHTML=panelInner(x.R);
+    document.getElementById('th').innerHTML=
+      '<svg viewBox="-100 -100 200 200">'+
+        '<circle r="92" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-opacity=".55" stroke-width="2.5"/>'+
+        '<circle r="100" fill="none" stroke="#ffc21a" stroke-dasharray="3 10" stroke-width="4" class="spin" style="transform-origin:0 0"/>'+
+        '<g transform="scale(1.1)">'+x.i+'</g>'+
+      '</svg>';
+    if(window.__coreMat) window.__coreMat.color.set(x.c);
+  }
+  setThreat(0);
+
+  var tabsEl=document.querySelector('.tabs');
+  if(tabsEl){
+    tabsEl.addEventListener('click',function(e){
+      var b=e.target.closest('.tab');
+      if(!b) return;
+      Array.prototype.forEach.call(this.children,function(c){c.classList.remove('on');});
+      b.classList.add('on');
+      setThreat(+b.dataset.k);
+    });
+  }
+
+  /* ---------- 7. navigation ---------- */
+  var sections=Array.prototype.slice.call(document.querySelectorAll('.chapter'));
+  var N=sections.length;
+
+  var dotsEl=document.getElementById('dots');
+  var prevBtn=document.getElementById('prev');
+  var nextBtn=document.getElementById('next');
+  var indEl=document.getElementById('ind');
+  var barEl=document.getElementById('bar');
+  var hudCh=document.getElementById('hudCh');
+  var bgGlow=document.getElementById('bgGlow');
+
+  for(var i=0;i<N;i++){
+    (function(k){
+      var d=document.createElement('button');
+      d.className='dot'+(k===0?' on':'');
+      d.setAttribute('aria-label','الشريحة '+(k+1));
+      d.addEventListener('click',function(){go(k);});
+      dotsEl.appendChild(d);
+    })(i);
+  }
+
+  function animateCounters(sec){
+    Array.prototype.forEach.call(sec.querySelectorAll('[data-n]'),function(el){
+      var target=+el.dataset.n, unit=el.dataset.u||'';
+      var t0=performance.now();
+      function step(t){
+        var p=Math.min(1,(t-t0)/1300);
+        var e=1-Math.pow(1-p,3);
+        el.textContent=Math.round(target*e)+(p>=1?unit:'');
+        if(p<1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+
+  var idx=0;
+
+  function sync(){
+    var d=D[idx];
+
+    prevBtn.disabled=(idx===0);
+    nextBtn.disabled=(idx===N-1);
+
+    indEl.textContent=pad2(idx+1)+' / '+pad2(N);
+    hudCh.textContent='CHAPTER '+pad2(idx+1)+' // '+d.t;
+    barEl.style.width=(N>1 ? (idx/(N-1))*100 : 100)+'%';
+
+    Array.prototype.forEach.call(dotsEl.children,function(dot,k){
+      dot.classList.toggle('on',k===idx);
+    });
+
+    bgGlow.style.backgroundColor=d.tint||'#0f8a62';
+    if(window.__coreMat) window.__coreMat.color.set(d.core||'#00e5ff');
+    if(window.__pMat) window.__pMat.size=(idx===N-1)?0.3:0.15;
+
+    var scroller=sections[idx].querySelector('.in');
+    if(scroller) scroller.scrollTop=0;
+
+    setTimeout(function(){animateCounters(sections[idx]);},700);
+  }
+
+  function go(n){
+    if(n<0||n>=N||n===idx) return;
+    idx=n;
+    sections.forEach(function(s,k){s.classList.toggle('active',k===idx);});
+    sync();
+  }
+
+  prevBtn.addEventListener('click',function(){go(idx-1);});
+  nextBtn.addEventListener('click',function(){go(idx+1);});
+
+  document.addEventListener('keydown',function(e){
+    if(['ArrowLeft','ArrowDown','PageDown',' '].indexOf(e.key)>-1){e.preventDefault();go(idx+1);}
+    else if(['ArrowRight','ArrowUp','PageUp'].indexOf(e.key)>-1){e.preventDefault();go(idx-1);}
+    else if(e.key==='Home'){go(0);}
+    else if(e.key==='End'){go(N-1);}
+  });
+
+  /* touch swipe */
+  var x0=null,y0=null;
+  document.addEventListener('touchstart',function(e){
+    x0=e.touches[0].clientX; y0=e.touches[0].clientY;
+  },{passive:true});
+  document.addEventListener('touchend',function(e){
+    if(x0===null) return;
+    var dx=e.changedTouches[0].clientX-x0;
+    var dy=e.changedTouches[0].clientY-y0;
+    x0=null;y0=null;
+    if(Math.abs(dx)>65 && Math.abs(dx)>Math.abs(dy)){
+      dx>0 ? go(idx-1) : go(idx+1);
+    }
+  },{passive:true});
+
+  /* wheel with throttle */
+  var lastWheel=0;
+  document.addEventListener('wheel',function(e){
+    var now=Date.now();
+    if(now-lastWheel<1100 || Math.abs(e.deltaY)<18) return;
+    var sc=sections[idx].querySelector('.in');
+    if(sc && sc.scrollHeight>sc.clientHeight+4){
+      var atTop=sc.scrollTop<=0, atBottom=sc.scrollTop+sc.clientHeight>=sc.scrollHeight-2;
+      if((e.deltaY>0&&!atBottom)||(e.deltaY<0&&!atTop)) return;
+    }
+    lastWheel=now;
+    e.deltaY>0 ? go(idx+1) : go(idx-1);
+  },{passive:true});
+
+  /* ---------- 8. boot ---------- */
+  sync();
+  setTimeout(function(){animateCounters(sections[0]);},500);
+})();
+</script>
+</body>
+</html>
